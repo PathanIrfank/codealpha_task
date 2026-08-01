@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basic Chatbot</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@600;700&display=swap');
+  :root{
+    --bg:#0f1117; --panel:#161922; --panel-2:#1c202b; --border:#262b38;
+    --text:#dbe0ea; --muted:#7a8296; --accent:#d99cf5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text); font-family:'Inter',sans-serif;
+    display:flex; justify-content:center; padding:24px 12px; min-height:100vh;
+  }
+  .card{ width:100%; max-width:440px; }
+  .header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .header h1{ font-family:'JetBrains Mono',monospace; font-size:18px; }
+  .badge{ font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 8px; border-radius:4px; background:var(--accent); color:#0f1117; font-weight:700; }
+  .terminal{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .terminal-head{ padding:8px 12px; background:var(--panel-2); border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); }
+  .terminal-body{ padding:18px; font-family:'JetBrains Mono',monospace; }
+  .chat-window{ height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:4px; }
+  .msg{ max-width:80%; padding:8px 12px; border-radius:10px; font-size:13.5px; line-height:1.4; }
+  .msg.bot{ background:var(--panel-2); align-self:flex-start; border:1px solid var(--border); }
+  .msg.user{ background:var(--accent); color:#0f1117; align-self:flex-end; font-weight:500; }
+  .chat-input-row{ display:flex; gap:8px; margin-top:12px; }
+  .chat-input-row input{ flex:1; font-family:'JetBrains Mono',monospace; background:var(--panel-2); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:13.5px; }
+  .chat-input-row input:focus{ outline:none; border-color:var(--accent); }
+  .chat-input-row button{ background:var(--accent); border:none; color:#0f1117; font-weight:700; font-family:'JetBrains Mono',monospace; padding:0 18px; border-radius:8px; cursor:pointer; font-size:13px; }
+  footer{ text-align:center; margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header"><h1>💬 Basic Chatbot</h1><span class="badge">Task 3</span></div>
+  <div class="terminal">
+    <div class="terminal-head">python chatbot.py</div>
+    <div class="terminal-body">
+      <div class="chat-window" id="chat-window"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Type a message... (try 'hello', 'help', 'bye')">
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+  <footer>CodeAlpha · Python Programming Internship</footer>
+</div>
+<script>
+const chatWindow = document.getElementById('chat-window');
+function addMsg(text, who){
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+function botReply(input){
+  const t = input.trim().toLowerCase();
+  if(t === "hello" || t === "hi") return "Hi! How can I help you?";
+  if(t === "how are you") return "I am fine, thanks!";
+  if(t === "what is your name") return "I am a Python ChatBot.";
+  if(t === "who created you") return "I was created by a CodeAlpha Intern.";
+  if(t === "help") return "You can try: hello, how are you, what is your name, who created you, bye.";
+  if(t === "bye") return "Goodbye! 👋";
+  return "Sorry, I don't understand that.";
+}
+addMsg("ChatBot Started. Type 'bye' to exit.", "bot");
+function sendChat(){
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if(!val) return;
+  addMsg(val, "user");
+  input.value = "";
+  setTimeout(()=>{ addMsg(botReply(val), "bot"); }, 300);
+}
+document.getElementById('chat-send').addEventListener('click', sendChat);
+document.getElementById('chat-input').addEventListener('keydown', e=>{ if(e.key === 'Enter') sendChat(); });
+</script>
+</body>
+</html>
