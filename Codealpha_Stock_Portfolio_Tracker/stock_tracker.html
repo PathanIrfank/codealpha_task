@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Portfolio Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@600;700&display=swap');
+  :root{
+    --bg:#0f1117; --panel:#161922; --panel-2:#1c202b; --border:#262b38;
+    --text:#dbe0ea; --muted:#7a8296; --accent:#5ec9f5; --danger:#f5716e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text); font-family:'Inter',sans-serif;
+    display:flex; justify-content:center; padding:24px 12px; min-height:100vh;
+  }
+  .card{ width:100%; max-width:460px; }
+  .header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .header h1{ font-family:'JetBrains Mono',monospace; font-size:18px; }
+  .badge{ font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 8px; border-radius:4px; background:var(--accent); color:#0f1117; font-weight:700; }
+  .terminal{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .terminal-head{ padding:8px 12px; background:var(--panel-2); border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); }
+  .terminal-body{ padding:18px; font-family:'JetBrains Mono',monospace; font-size:14px; }
+  .stock-form{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .stock-form select, .stock-form input{ font-family:'JetBrains Mono',monospace; background:var(--panel-2); border:1px solid var(--border); color:var(--text); padding:9px 10px; border-radius:6px; font-size:13px; }
+  .stock-form select{ flex:1.4; min-width:120px; }
+  .stock-form input{ flex:1; min-width:70px; }
+  .stock-form button{ background:var(--accent); border:none; color:#0f1117; font-weight:700; font-family:'JetBrains Mono',monospace; padding:9px 16px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .stock-form button:hover{ filter:brightness(1.08); }
+  table{ width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  th, td{ padding:8px 6px; text-align:left; border-bottom:1px solid var(--border); }
+  th{ color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.03em; }
+  .total-row{ font-weight:700; color:var(--accent); }
+  .empty-note{ color:var(--muted); font-size:13px; text-align:center; padding:24px 0; }
+  .remove-btn{ color:var(--danger); cursor:pointer; font-size:12px; }
+  .btn-row{ display:flex; justify-content:center; margin-top:16px; }
+  .btn{ font-family:'JetBrains Mono',monospace; background:var(--panel-2); color:var(--text); border:1px solid var(--border); padding:9px 18px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .btn:hover{ border-color:var(--text); }
+  footer{ text-align:center; margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header"><h1>📈 Stock Portfolio Tracker</h1><span class="badge">Task 2</span></div>
+  <div class="terminal">
+    <div class="terminal-head">python stock_tracker.py</div>
+    <div class="terminal-body">
+      <div class="stock-form">
+        <select id="st-symbol">
+          <option value="AAPL">AAPL — $180</option>
+          <option value="TSLA">TSLA — $250</option>
+          <option value="GOOGL">GOOGL — $140</option>
+          <option value="MSFT">MSFT — $350</option>
+          <option value="AMZN">AMZN — $170</option>
+        </select>
+        <input type="number" id="st-qty" placeholder="Qty" min="1" value="1">
+        <button id="st-add">Add</button>
+      </div>
+      <div id="st-table-wrap">
+        <div class="empty-note">No holdings yet — add a stock above.</div>
+      </div>
+      <div class="btn-row"><button class="btn" id="st-save">💾 Save Report (.txt)</button></div>
+    </div>
+  </div>
+  <footer>CodeAlpha · Python Programming Internship</footer>
+</div>
+<script>
+const STOCK_PRICES = { AAPL:180, TSLA:250, GOOGL:140, MSFT:350, AMZN:170 };
+let portfolio = [];
+function stRender(){
+  const wrap = document.getElementById('st-table-wrap');
+  if(portfolio.length === 0){ wrap.innerHTML = '<div class="empty-note">No holdings yet — add a stock above.</div>'; return; }
+  let total = 0;
+  let rows = portfolio.map((p, i)=>{
+    const value = STOCK_PRICES[p.symbol] * p.qty;
+    total += value;
+    return `<tr><td>${p.symbol}</td><td>${p.qty}</td><td>$${STOCK_PRICES[p.symbol]}</td><td>$${value.toLocaleString()}</td><td><span class="remove-btn" data-i="${i}">✕</span></td></tr>`;
+  }).join("");
+  wrap.innerHTML = `<table><thead><tr><th>Stock</th><th>Qty</th><th>Price</th><th>Value</th><th></th></tr></thead>
+    <tbody>${rows}<tr class="total-row"><td colspan="3">Total Investment</td><td colspan="2">$${total.toLocaleString()}</td></tr></tbody></table>`;
+  wrap.querySelectorAll('.remove-btn').forEach(el=>{
+    el.addEventListener('click', ()=>{ portfolio.splice(parseInt(el.dataset.i), 1); stRender(); });
+  });
+}
+document.getElementById('st-add').addEventListener('click', ()=>{
+  const symbol = document.getElementById('st-symbol').value;
+  const qty = parseInt(document.getElementById('st-qty').value) || 0;
+  if(qty <= 0) return;
+  const existing = portfolio.find(p=>p.symbol===symbol);
+  if(existing) existing.qty += qty; else portfolio.push({symbol, qty});
+  stRender();
+});
+document.getElementById('st-save').addEventListener('click', ()=>{
+  if(portfolio.length === 0){ alert("Add some stocks first!"); return; }
+  let total = 0;
+  let lines = portfolio.map(p=>{ const v = STOCK_PRICES[p.symbol]*p.qty; total += v; return `${p.symbol}: ${p.qty} shares x $${STOCK_PRICES[p.symbol]} = $${v}`; });
+  lines.push(`\nTotal Investment Value: $${total}`);
+  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = "portfolio_report.txt"; a.click();
+});
+stRender();
+</script>
+</body>
+</html>
